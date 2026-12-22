@@ -1,0 +1,114 @@
+% !TeX spellcheck = ru_RU
+% !TEX root = vkr.tex
+
+\section{\mbox{Разработка архитектуры} \mbox{пакета оценивания}}
+\label{sec:architecture}
+\input{figures/architecture-uml-style}
+
+В \href{https://github.com/PySATL/pysatl-core/issues/137}{задаче PySATL Core~\#137}
+исследуются требования методов оценивания и проектируются границы компонентов.
+Результат исследования представлен на рассмотрение в
+\href{https://github.com/PySATL/pysatl-core/pull/153/files}{PR~\#153}.
+Он содержит карточки методов, статистик и эмпирических распределений,
+RFC статистик, сценарии использования и материалы по бутстрепу.
+Задача открыта.
+
+\subsection{Расширение параметрического оценивания}
+\label{sec:estimation-architecture}
+
+Рисунки~\ref{fig:estimation-classes} и~\ref{fig:mle-classes} показывают
+устройство курсового прототипа MLE из
+\href{https://github.com/PySATL/pysatl-core/pull/125}{PR~\#125}
+\cite{reviewPrototype}. Операция \texttt{ParametricFamily.fit} принимает
+выборку, оцениватель и параметризацию. Настройки и алгоритм принадлежат
+оценивателю, поэтому новые методы подключаются через тот же контракт
+\texttt{Estimator}.
+
+\begin{figure}[p]
+    \centering
+    \input{figures/architecture-estimation-contracts}
+    \caption{Семейство, оцениватель и результат в прототипе оценивания}
+    \label{fig:estimation-classes}
+\end{figure}
+
+Операция \texttt{view} создаёт \texttt{PartialParametricFamily}.
+Поиск идёт по свободным параметрам, а представление семейства
+восстанавливает все параметры для вычисления характеристик.
+По параметрам из \texttt{FitResult} семейство строит объект \texttt{Distribution}.
+
+В MLE объект \texttt{FitProblem} подготавливает данные, границы поиска
+и сведения о носителе. \texttt{EstimationFormulaRegistry} раздельно хранит
+аналитические формулы оценивания и правила получения начальной точки.
+MLE проверяет применимость формулы и при необходимости минимизирует
+отрицательное логарифмическое правдоподобие через интерфейс
+\texttt{Optimizer}. Диагностика в \texttt{MLEResult} позволяет определить,
+каким способом получена оценка.
+
+\begin{figure}[p]
+    \centering
+    \input{figures/architecture-mle}
+    \caption{Подготовка задачи, формулы и численный поиск в прототипе MLE}
+    \label{fig:mle-classes}
+\end{figure}
+
+\clearpage
+
+\subsection{Разделение выборки, статистики и сессии}
+\label{sec:statistics-architecture}
+
+Переиспользование промежуточных вычислений относится к задаче
+\href{https://github.com/PySATL/pysatl-core/issues/139}{\#139}.
+В RFC для этого выбрана отдельная сессия расчётов \cite{reviewCoreDocs}.
+При таком устройстве неизменяемая выборка может использоваться в нескольких
+независимых сессиях, а одна конфигурация статистики --- на разных данных.
+
+\begin{figure}[p]
+    \centering
+    \input{figures/architecture-statistics-session}
+    \caption{Выборка, статистика, сессия и состояние вычисления}
+    \label{fig:statistics-classes}
+\end{figure}
+
+\texttt{Sample.prepare} создаёт защищённый снимок наблюдений.
+\texttt{Statistic} задаёт имя, ключ конфигурации и методы расширения
+\texttt{validate(session)} и \texttt{calculate(session)}. Разовый вызов
+\texttt{statistic.compute(sample)} отключает кэш. В явной сессии результаты
+могут переиспользоваться. \texttt{get\_statistic} разрешает зависимости
+внутри текущего вызова, а \texttt{\_Invocation} следит за активным путём,
+проверяет циклы и ограничивает глубину запросов.
+
+Ключ записи кэша состоит из конкретного класса статистики и строки
+\texttt{key}. Сессия по отдельности сохраняет успешную проверку и численный
+ответ. Записи освобождаются при \texttt{clear\_cache} или завершении жизни
+сессии. Неуспешная проверка фиксируется в диагностике вызова и выполняется
+заново при следующем запросе.
+
+\texttt{ComputedValues} хранит значение, метки компонент и численные
+сведения. \texttt{StatisticResult} добавляет конфигурацию и отчёт о кэше
+(рис.~\ref{fig:statistics-results}). \texttt{RequestCacheReport} различает
+источники проверки и результата в каждом запросе. При ожидаемом отказе
+сессия передаёт диагностику в исключении \texttt{StatisticError}.
+
+\begin{figure}[p]
+    \centering
+    \input{figures/architecture-statistics-results}
+    \caption{Численные результаты и диагностика вызова статистики}
+    \label{fig:statistics-results}
+\end{figure}
+
+\clearpage
+
+В модуле предусмотрены скалярные и векторные реализации
+(рис.~\ref{fig:statistics-builtins}). Например, \texttt{Variance} запрашивает
+\texttt{Mean}, а обе версии квантилей запрашивают \texttt{SortedSample}.
+\texttt{RawMoments} и \texttt{CentralMoments} получают каждую компоненту
+через соответствующую скалярную статистику.
+
+\begin{figure}[!ht]
+    \centering
+    \input{figures/architecture-statistics-builtins}
+    \caption{Встроенные реализации контракта \texttt{Statistic[V]}}
+    \label{fig:statistics-builtins}
+\end{figure}
+
+\clearpage

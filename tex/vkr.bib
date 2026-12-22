@@ -673,18 +673,6 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  url = {https://doi.org/10.1093/biomet/72.1.67},
 }
 
-@article{reviewFitdistrArticle,
- author = {Delignette-Muller, Marie Laure and Dutang, Christophe},
- title = {{fitdistrplus: An R Package for Fitting Distributions}},
- journal = {Journal of Statistical Software},
- year = {2015},
- volume = {64},
- number = {4},
- pages = {1--34},
- doi = {10.18637/jss.v064.i04},
- url = {https://doi.org/10.18637/jss.v064.i04},
-}
-
 @article{reviewShao,
  author = {Shao, Yongzhao and Hahn, Marjorie G.},
  title = {{Strong Consistency of the Maximum Product of Spacings Estimates with Applications in Nonparametrics and in Estimation of Unimodal Densities}},
@@ -734,25 +722,22 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  note = {Локальный источник: context/vkr.pdf, разделы 2--5}
 }
 
-@online{reviewCore,
+@online{reviewCoreDocs,
  author = {{PySATL}},
- title = {{PySATL Core: concepts and design}},
- url = {https://github.com/PySATL/pysatl-core},
- urldate = {\DTMdate{2026-10-25}}
-}
-
-@online{reviewScipyContinuous,
- author = {{The SciPy community}},
- title = {{SciPy: stats.rv\_continuous.fit}},
- url = {https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html},
- urldate = {\DTMdate{2026-10-25}}
+ title = {{Документация PySATL Core}},
+ note = {\href{https://github.com/PySATL/pysatl-core}{Репозиторий} и
+         \href{https://github.com/PySATL/pysatl-core/blob/ba0f5c90ed254392b7a27835e31b5df6207472f9/docs/statistics/rfc/rfc.ru.md}{RFC статистик}
+         (дата обращения \DTMdate{2026-12-22})},
+ language = {russian}
 }
 
 @online{reviewScipyFit,
  author = {{The SciPy community}},
- title = {{SciPy: stats.fit}},
- url = {https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fit.html},
- urldate = {\DTMdate{2026-10-25}}
+ title = {{Подгонка распределений в SciPy}},
+ note = {\href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fit.html}{\texttt{stats.fit}},
+         \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html}{\texttt{rv\_continuous.fit}}
+         (дата обращения \DTMdate{2026-10-25})},
+ language = {russian}
 }
 
 @online{reviewScipyCensored,
@@ -797,13 +782,6 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  urldate = {\DTMdate{2026-10-25}}
 }
 
-@online{reviewScipyKDE,
- author = {{The SciPy community}},
- title = {{SciPy: stats.gaussian\_kde}},
- url = {https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html},
- urldate = {\DTMdate{2026-10-25}}
-}
-
 @online{reviewScipyLmoment,
  author = {{The SciPy community}},
  title = {{SciPy: stats.lmoment}},
@@ -832,11 +810,14 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  urldate = {\DTMdate{2026-10-25}}
 }
 
-@online{reviewOTMLE,
+@online{reviewOpenTurnsDocs,
  author = {{OpenTURNS developers}},
- title = {{OpenTURNS: MaximumLikelihoodFactory}},
- url = {https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.MaximumLikelihoodFactory.html},
- urldate = {\DTMdate{2026-10-25}}
+ title = {{Документация OpenTURNS}},
+ note = {\href{https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.MaximumLikelihoodFactory.html}{Оценивание MLE},
+         \href{https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.PythonDistribution.html}{распределения на Python},
+         \href{https://openturns.github.io/openturns/latest/developer_guide/library_development.html}{расширение библиотеки}
+         (дата обращения \DTMdate{2026-12-22})},
+ language = {russian}
 }
 
 @online{reviewOTMoments,
@@ -850,13 +831,6 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  author = {{OpenTURNS developers}},
  title = {{OpenTURNS: LeastSquaresDistributionFactory}},
  url = {https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.LeastSquaresDistributionFactory.html},
- urldate = {\DTMdate{2026-10-25}}
-}
-
-@online{reviewStatsmodelsLikelihood,
- author = {{statsmodels developers}},
- title = {{statsmodels: GenericLikelihoodModel}},
- url = {https://www.statsmodels.org/stable/dev/generated/statsmodels.base.model.GenericLikelihoodModel.html},
  urldate = {\DTMdate{2026-10-25}}
 }
 
@@ -881,13 +855,6 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  urldate = {\DTMdate{2026-10-25}}
 }
 
-@online{reviewLmomco,
- author = {{William H. Asquith}},
- title = {{lmomco: reference manual, version 2.5.8}},
- url = {https://cran.r-project.org/web/packages/lmomco/lmomco.pdf},
- urldate = {\DTMdate{2026-10-25}}
-}
-
 @online{reviewFitdistrManual,
  author = {{fitdistrplus authors}},
  title = {{fitdistrplus: reference manual, version 1.2-6}},
@@ -901,20 +868,16 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  volume = {137}, number = {9}, pages = {3024--3039},
  doi = {10.1016/j.jspi.2006.12.002}, url = {https://doi.org/10.1016/j.jspi.2006.12.002}
 }
-@online{reviewLmo,
- author = {{Lmo developers}}, title = {{Lmo: Trimmed L-moments and L-comoments}},
- url = {https://jorenham.github.io/Lmo/}, urldate = {\DTMdate{2026-10-25}}
+@online{reviewLMomentPackages,
+ title = {{L- и TL-моменты в Lmo и lmomco}},
+ note = {\href{https://jorenham.github.io/Lmo/}{Lmo (Python)},
+         \href{https://cran.r-project.org/web/packages/lmomco/lmomco.pdf}{lmomco (R, версия 2.5.8)}
+         (дата обращения \DTMdate{2026-10-25})},
+ language = {russian}
 }
 @online{reviewScipy115,
  author = {{The SciPy community}}, title = {{SciPy 1.15.0 Release Notes}},
  url = {https://docs.scipy.org/doc/scipy/release/1.15.0-notes.html},
- urldate = {\DTMdate{2026-10-25}}
-}
-
-@online{reviewScipyDistribution,
- author = {{The SciPy community}},
- title = {{SciPy: rv\_continuous}},
- url = {https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.html},
  urldate = {\DTMdate{2026-10-25}}
 }
 
@@ -925,16 +888,10 @@ url="https://doi.org/10.1007/978-1-84882-912-1_14"
  urldate = {\DTMdate{2026-10-25}}
 }
 
-@online{reviewOTParameters,
- author = {{OpenTURNS developers}},
- title = {{OpenTURNS: DistributionParameters}},
- url = {https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.DistributionParameters.html},
- urldate = {\DTMdate{2026-10-25}}
-}
-
-@online{reviewOTPythonDistribution,
- author = {{OpenTURNS developers}},
- title = {{OpenTURNS: PythonDistribution}},
- url = {https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.PythonDistribution.html},
- urldate = {\DTMdate{2026-10-25}}
+@misc{architectureBootstrap,
+ author = {{PySATL}},
+ title = {{Bootstrap}},
+ year = {2026},
+ note = {Проектная документация PySATL Core, \texttt{docs/bootstrap.ru.md}},
+ language = {russian}
 }

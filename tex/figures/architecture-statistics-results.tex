@@ -1,0 +1,80 @@
+\begin{tikzpicture}
+    \umlclass{result}{(0,0)}{73mm}{StatisticResult[V]}{
+        \umlcode{- _values: ComputedValues[V]}\\
+        \umlcode{+ statistic: Statistic[V]}\\
+        \umlcode{+ n_observations: int}\\
+        \umlcode{+ cache: CacheReport}\\
+        \umlcode{+ warnings: tuple[StatisticWarning, ...]}\\
+        \umlcode{+ value: V}\\
+        \umlcode{+ components: tuple[str, ...]}\\
+        \umlcode{+ n_used: int}\\
+        \umlcode{+ details: ComputationDetails}
+    }{\umlcode{+ as_dict(): dict[str, float]}}
+    \umlclass{values}{(8.7,0)}{73mm}{ComputedValues[V]}{
+        \umlcode{- _value_storage: float | bytes}\\
+        \umlcode{- _labels: tuple[str, ...] | range}\\
+        \umlcode{+ value: V}\\
+        \umlcode{+ components: tuple[str, ...]}\\
+        \umlcode{+ n_used: int}\\
+        \umlcode{+ details: ComputationDetails}\\
+        \umlcode{+ warnings: tuple[StatisticWarning, ...]}
+    }{
+        \umlcode{+ as_dict(): dict[str, float]}\\
+        \umlcode{+ with_warnings(warnings): ComputedValues[V]}
+    }
+    \umlclass{report}{(0,-5.7)}{73mm}{CacheReport}{
+        \umlcode{+ session_enabled: bool}\\
+        \umlcode{+ requested: bool}\\
+        \umlcode{+ from_cache: bool}\\
+        \umlcode{+ requests: tuple[RequestCacheReport, ...]}\\
+        \umlcode{+ effective: bool}
+    }{}
+    \umlclass{details}{(8.7,-5.7)}{73mm}{ComputationDetails}{
+        \umlcode{+ algorithm: ComputationAlgorithm | str}\\
+        \umlcode{+ route: Literal['direct', 'fallback']}\\
+        \umlcode{+ dtype: str}
+    }{}
+    \umlclass{request}{(0,-9.5)}{73mm}{RequestCacheReport}{
+        \umlcode{+ identity: _Identity}\\
+        \umlcode{+ validation_source: _Source | None}\\
+        \umlcode{+ validation: Literal['valid', 'invalid'] | None}\\
+        \umlcode{+ result_source: _Source | None}\\
+        \umlcode{+ validation_stored: bool}\\
+        \umlcode{+ result_stored: bool}
+    }{}
+    \umlclass{algorithm}{(8.7,-8.0)}{73mm}{ComputationAlgorithm \textnormal{(перечисление)}}{
+        \umlcode{+ COMPENSATED_MEAN, NUMPY_SORT, ...}
+    }{}
+    \umlclass{warning}{(8.7,-9.5)}{73mm}{StatisticWarning}{
+        \umlcode{+ code: str}\\
+        \umlcode{+ message: str}\\
+        \umlcode{+ component: int | None}\\
+        \umlcode{+ source: _Identity | None}
+    }{\umlcode{+ with_source(source: _Identity): StatisticWarning}}
+    \umlclass{error}{(0,-13.4)}{73mm}{StatisticError}{
+        \umlcode{+ stage: _Stage | None}\\
+        \umlcode{+ path: tuple[str, ...]}\\
+        \umlcode{+ warnings: tuple[StatisticWarning, ...]}\\
+        \umlcode{+ cache: CacheReport | None}
+    }{\umlcode{+ record_origin(stage: _Stage, path: tuple[str, ...]): None}}
+    \umlclass{computation-error}{(8.7,-13.4)}{73mm}{StatisticComputationError}{
+        \umlcode{+ component: int | None}
+    }{}
+    \umlclass{validation-error}{(8.7,-15.0)}{73mm}{StatisticValidationError}{}{}
+    \umlclass{insufficient}{(8.7,-16.3)}{73mm}{InsufficientSampleError}{}{}
+    \umlclass{cycle}{(0,-17.8)}{73mm}{StatisticDependencyCycleError}{}{}
+    \umlclass{depth}{(8.7,-17.8)}{73mm}{StatisticDependencyLimitError}{}{}
+
+    \draw[uml association] ([yshift=-10mm]result.north east) -- ([yshift=-10mm]values.north west);
+    \draw[uml association] (result.south) -- (report.north);
+    \draw[uml association] (report.south) -- (request.north);
+    \draw[uml association] (values.south) -- (details.north);
+    \draw[uml association] (details.south) -- (algorithm.north);
+    \draw[uml association] ([yshift=-18mm]values.north west) -- ++(-4mm,0) |- (warning.west);
+    \draw[uml association] ([yshift=-8mm]error.north east) -- ++(8mm,0) |- ([yshift=-16mm]warning.north west);
+    \draw[uml inheritance] ([yshift=-7mm]computation-error.north west) -- ([yshift=-7mm]error.north east);
+    \draw[uml inheritance] (validation-error.west) -- ++(-3mm,0) |- ([yshift=-20mm]error.north east);
+    \draw[uml inheritance] (insufficient.north) -- (validation-error.south);
+    \draw[uml inheritance] (cycle.north) -- (cycle.north |- error.south);
+    \draw[uml inheritance] (depth.west) -- ++(-7mm,0) |- ([yshift=-28mm]error.north east);
+\end{tikzpicture}
