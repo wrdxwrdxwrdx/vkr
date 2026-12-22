@@ -1,0 +1,98 @@
+\begin{tikzpicture}
+    \umlclass{family}{(0,0)}{73mm}{ParametricFamily}{
+        \umlcode{+ name: str}\\
+        \umlcode{+ parametrizations: dict[ParametrizationName,}\\
+        \umlcode{    type[Parametrization]]}\\
+        \umlcode{+ base: type[Parametrization]}\\
+        \umlcode{+ param_bounds: Mapping[str,}\\
+        \umlcode{    tuple[float | None, float | None]]}
+    }{
+        \umlcode{+ fit(sample, *, estimator, parametrization): R}\\
+        \umlcode{+ view(*, parametrization_name, **fixed_params):}\\
+        \umlcode{    PartialParametricFamily}\\
+        \umlcode{+ get_parametrization(name): type[Parametrization]}\\
+        \umlcode{+ distribution_from(parameters):}\\
+        \umlcode{    ParametricFamilyDistribution}
+    }
+    \umlclass{estimator}{(8.7,0)}{73mm}{Estimator[R] \textnormal{(протокол)}}{
+        \umlcode{+ name: EstimatorName}
+    }{
+        \umlcode{+ estimate(family: ParametricFamily, sample:}\\
+        \umlcode{    ArrayLike, *, parametrization=None): R}
+    }
+    \umlclass{mle}{(8.7,-2.8)}{73mm}{MLE}{
+        \umlcode{+ optimizer: MinimizeMethod | MinimizeSolver |}\\
+        \umlcode{    Optimizer | None}\\
+        \umlcode{+ options: MinimizeOptions}\\
+        \umlcode{+ search: Optimizer}
+    }{
+        \umlcode{+ estimate(family, sample, *, parametrization):}\\
+        \umlcode{    MLEResult[Parametrization]}
+    }
+    \umlclass{partial}{([yshift=-8mm]family.south west)}{73mm}{PartialParametricFamily}{
+        \umlcode{+ parent_family: ParametricFamily}\\
+        \umlcode{+ fixed_parameters: Mapping[str, float]}\\
+        \umlcode{+ fixed_parameter_names: frozenset[str]}\\
+        \umlcode{+ free_parameter_names: tuple[str, ...]}\\
+        \umlcode{+ fixed_in_base_parametrization: bool}
+    }{
+        \umlcode{+ to_base(parameters): Parametrization}\\
+        \umlcode{+ view(*, parametrization_name, **additional_params):}\\
+        \umlcode{    PartialParametricFamily}
+    }
+    \umlclass{result}{(8.7,-6.7)}{73mm}{FitResult[P]}{
+        \umlcode{+ family_name: str}\\
+        \umlcode{+ params: P}\\
+        \umlcode{+ n_params: int}\\
+        \umlcode{+ n_observations: int}\\
+        \umlcode{+ estimator: EstimatorName}\\
+        \umlcode{+ success: bool}\\
+        \umlcode{+ message: str}\\
+        \umlcode{+ distribution: ParametricFamilyDistribution}
+    }{}
+    \umlclass{params}{([yshift=-7mm]partial.south west)}{73mm}{Parametrization \textnormal{(абстрактный класс)}}{
+        \umlcode{+ name: str}\\
+        \umlcode{+ parameters: dict[str, float]}\\
+        \umlcode{+ constraints: list[ParametrizationConstraint]}
+    }{
+        \umlcode{+ validate(): None}\\
+        \umlcode{+ transform_to_base_parametrization():}\\
+        \umlcode{    Parametrization}\\
+        \umlcode{+ gradient_transform(grad_base): NumericArray}
+    }
+    \umlclass{mle-result}{(8.7,-11.2)}{73mm}{MLEResult[P]}{
+        \umlcode{+ log_likelihood: float}\\
+        \umlcode{+ route: FitRoute}\\
+        \umlcode{+ optimizer: str | None}\\
+        \umlcode{+ n_iterations: int | None}\\
+        \umlcode{+ n_function_evaluations: int | None}\\
+        \umlcode{+ aic: float}\\
+        \umlcode{+ bic: float}
+    }{}
+    \umlclass{fitted}{([yshift=-7mm]params.south west)}{73mm}{ParametricFamilyDistribution}{
+        \umlcode{+ family: ParametricFamily}\\
+        \umlcode{+ family_name: str}\\
+        \umlcode{+ parametrization: Parametrization}\\
+        \umlcode{+ parametrization_name: ParametrizationName}
+    }{}
+    \umlclass{distribution}{(8.7,-15.65)}{73mm}{Distribution \textnormal{(абстрактный класс)}}{
+        \umlcode{+ distribution_type: DistributionType}\\
+        \umlcode{+ support: Support | None}\\
+        \umlcode{+ sampling_strategy: SamplingStrategy}\\
+        \umlcode{+ computation_strategy: ComputationStrategy}
+    }{
+        \umlcode{+ query_method(characteristic_name, options, ...):}\\
+        \umlcode{    Method}\\
+        \umlcode{+ sample(n: int, **options): NumericArray}
+    }
+
+    \draw[uml dependency] ([yshift=-8mm]family.north east) -- ([yshift=-8mm]estimator.north west);
+    \draw[uml inheritance] (partial.north) -- (family.south);
+    \draw[uml realization] (mle.north) -- (estimator.south);
+    \draw[uml dependency] (mle.east) -- ++(1.5mm,0) |- (mle-result.east);
+    \draw[uml inheritance] (mle-result.north) -- (result.south);
+    \draw[uml association] ([yshift=-12mm]result.north west) -- ++(-4mm,0) |- (params.east);
+    \draw[uml association] ([yshift=-27mm]result.north west) -- ++(-8mm,0) |- (fitted.east);
+    \draw[uml association] (fitted.north) -- (params.south);
+    \draw[uml inheritance] ([yshift=4mm]fitted.south east) -- ++(4mm,0) |- (distribution.west);
+\end{tikzpicture}

@@ -1,0 +1,85 @@
+\begin{tikzpicture}
+    \umlclass{mle}{(0,0)}{73mm}{MLE}{}{
+        \umlcode{+ estimate(family, sample, *, parametrization):}\\
+        \umlcode{    MLEResult[Parametrization]}
+    }
+    \umlclass{registry}{(8.7,0)}{73mm}{EstimationFormulaRegistry}{
+        \umlcode{- _closed_forms: dict[ParametricFamily,}\\
+        \umlcode{    dict[EstimatorName, AnalyticalFormula]]}\\
+        \umlcode{- _moment_starts: dict[ParametricFamily, MomentRule]}
+    }{
+        \umlcode{+ closed_form_for(family, method): AnalyticalFormula | None}\\
+        \umlcode{+ register_closed_form(family, method, formula, *, replace)}\\
+        \umlcode{+ moment_start_for(family): MomentRule | None}\\
+        \umlcode{+ register_moment_start(family, rule, *, replace)}
+    }
+    \umlclass{problem}{(0,-2.8)}{73mm}{FitProblem}{
+        \umlcode{+ family: ParametricFamily}\\
+        \umlcode{+ sample: NDArray[float64]}\\
+        \umlcode{+ probe: Parametrization}\\
+        \umlcode{+ box: ParameterBox}\\
+        \umlcode{+ support_info: SupportInfo}\\
+        \umlcode{+ support_moves: bool}
+    }{
+        \umlcode{+ prepare(family, sample): FitProblem}\\
+        \umlcode{+ reject_data_outside_a_fixed_support(): None}\\
+        \umlcode{+ report_in(estimated_params, parametrization):}\\
+        \umlcode{    Parametrization}
+    }
+    \umlclass{analytical}{([yshift=-9mm]registry.south west)}{73mm}{AnalyticalEstimate}{
+        \umlcode{+ parameters: Mapping[str, float]}\\
+        \umlcode{+ log_likelihood: float | None}
+    }{}
+    \umlclass{likelihood}{([yshift=-6mm]problem.south west)}{73mm}{LogLikelihood}{
+        \umlcode{+ family: ParametricFamily}\\
+        \umlcode{+ sample: NDArray[float64]}\\
+        \umlcode{+ provider: LpdfProvider}\\
+        \umlcode{+ param_cls: type[Parametrization]}\\
+        \umlcode{+ n_free: int}\\
+        \umlcode{+ has_gradient: bool}
+    }{
+        \umlcode{+ of(family, sample): LogLikelihood}\\
+        \umlcode{+ __call__(vec): float}\\
+        \umlcode{+ at(params: Parametrization): float}\\
+        \umlcode{+ gradient(vec): NDArray[float64]}
+    }
+    \umlclass{optimizer}{(8.7,-7.95)}{73mm}{Optimizer \textnormal{(протокол)}}{
+        \umlcode{+ name: str}
+    }{
+        \umlcode{+ minimize(objective: ObjectiveFunc, x0, *,}\\
+        \umlcode{    gradient: GradientFunc | None, bounds):}\\
+        \umlcode{    OptimizerOutcome}
+    }
+    \umlclass{outcome}{(8.7,-11.3)}{73mm}{OptimizerOutcome}{
+        \umlcode{+ x: NDArray[float64]}\\
+        \umlcode{+ optimizer: str}\\
+        \umlcode{+ success: bool | None}\\
+        \umlcode{+ message: str}\\
+        \umlcode{+ n_iterations: int | None}\\
+        \umlcode{+ n_function_evaluations: int | None}\\
+        \umlcode{+ notes: tuple[str, ...]}
+    }{}
+    \umlclass{fallback}{(0,-15.9)}{46mm}{WithFallback}{
+        \umlcode{+ first: Optimizer}\\
+        \umlcode{+ then: Optimizer}
+    }{\umlcode{+ minimize(...): OptimizerOutcome}}
+    \umlclass{scipy}{(5.55,-15.9)}{46mm}{ScipyMethod}{
+        \umlcode{+ method: MinimizeMethod}\\
+        \umlcode{+ options: MinimizeOptions}\\
+        \umlcode{+ use_gradient: bool}
+    }{\umlcode{+ minimize(...): OptimizerOutcome}}
+    \umlclass{custom}{(11.1,-15.9)}{49mm}{CustomSolver}{
+        \umlcode{+ solver: MinimizeSolver}\\
+        \umlcode{+ options: MinimizeOptions}
+    }{\umlcode{+ minimize(...): OptimizerOutcome}}
+
+    \draw[uml dependency] ([yshift=-7mm]mle.north east) -- ([yshift=-7mm]registry.north west);
+    \draw[uml dependency] (mle.south) -- (problem.north);
+    \draw[uml dependency] ([yshift=-12mm]mle.north east) -- ++(4mm,0) |- (likelihood.east);
+    \draw[uml dependency] ([yshift=-16mm]mle.north east) -- ++(8mm,0) |- (optimizer.west);
+    \draw[uml dependency] (registry.south) -- node[right, font=\scriptsize]{результат формулы} (analytical.north);
+    \draw[uml dependency] (optimizer.south) -- (outcome.north);
+    \draw[dashed] (fallback.north) -- ++(0,5mm) -| (custom.north);
+    \draw[dashed] (scipy.north) -- ++(0,5mm);
+    \draw[uml realization] ([yshift=5mm]scipy.north) -| (8.5,-9.6) -- ([yshift=-16.5mm]optimizer.north west);
+\end{tikzpicture}

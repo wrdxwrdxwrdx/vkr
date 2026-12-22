@@ -1,0 +1,88 @@
+\begin{tikzpicture}
+    \umlclass{session}{(0,0)}{73mm}{SampleSession}{
+        \umlcode{- _sample: Sample}\\
+        \umlcode{- _cache_enabled: bool}\\
+        \umlcode{- _max_depth: int}\\
+        \umlcode{- _cache: dict[_Identity, _CacheRecord] | None}\\
+        \umlcode{- _invocation: _Invocation | None}\\
+        \umlcode{+ sample: Sample}\\
+        \umlcode{+ values: FloatArray}\\
+        \umlcode{+ n: int}\\
+        \umlcode{+ cache_enabled: bool}
+    }{
+        \umlcode{+ compute(statistic: Statistic[V], *, cache=True):}\\
+        \umlcode{    StatisticResult[V]}\\
+        \umlcode{+ get_statistic(statistic: Statistic[V]):}\\
+        \umlcode{    ComputedValues[V]}\\
+        \umlcode{+ add_warning(warning: StatisticWarning): None}\\
+        \umlcode{+ clear_cache(): None}\\
+        \umlcode{- _resolve(statistic, invocation): ComputedValues[V]}
+    }
+    \umlclass{sample}{(8.7,0)}{73mm}{Sample}{
+        \umlcode{- _buffer: bytes}\\
+        \umlcode{- _array: FloatArray | None}\\
+        \umlcode{+ values: FloatArray}\\
+        \umlcode{+ n: int}
+    }{
+        \umlcode{+ prepare(data): Sample}\\
+        \umlcode{+ validate_observations(data): None}\\
+        \umlcode{+ __getitem__(selection: int | slice): float | Sample}
+    }
+    \umlclass{statistic}{(8.7,-4.4)}{73mm}{Statistic[V] \textnormal{(абстрактный класс)}}{
+        \umlcode{+ name: str}\\
+        \umlcode{+ key: str}
+    }{
+        \umlcode{+ compute(sample: Sample): StatisticResult[V]}\\
+        \umlcode{+ validate(session: SampleSession): None}\\
+        \umlcode{+ calculate(session: SampleSession): ComputedValues[V]}
+    }
+    \umlclass{invocation}{([yshift=-8mm]session.south west)}{73mm}{\umlcode{_Invocation}}{
+        \umlcode{+ cache_enabled: bool}\\
+        \umlcode{+ requested: bool}\\
+        \umlcode{+ max_depth: int}\\
+        \umlcode{+ requests: list[_RequestReportBuilder]}\\
+        \umlcode{+ active: dict[_Identity, _RequestReportBuilder]}\\
+        \umlcode{+ effective: bool}\\
+        \umlcode{+ current: _RequestReportBuilder}
+    }{
+        \umlcode{+ request(identity: _Identity):}\\
+        \umlcode{    Generator[_RequestReportBuilder, None, None]}\\
+        \umlcode{+ path(): tuple[str, ...]}\\
+        \umlcode{+ diagnostics(): tuple[tuple[StatisticWarning, ...],}\\
+        \umlcode{    CacheReport]}
+    }
+    \umlclass{cache}{(8.7,-8.4)}{73mm}{\umlcode{_CacheRecord}}{
+        \umlcode{+ validation: _Valid | _Invalid}\\
+        \umlcode{+ result: ComputedValues[StatisticValue] | None}\\
+        \umlcode{+ is_valid: bool}
+    }{}
+    \umlclass{valid}{(8.7,-10.65)}{73mm}{\umlcode{_Valid}}{
+        \umlcode{+ warnings: tuple[StatisticWarning, ...]}
+    }{}
+    \umlclass{invalid}{(8.7,-12.15)}{73mm}{\umlcode{_Invalid}}{
+        \umlcode{+ error_type: type[StatisticValidationError]}\\
+        \umlcode{+ message: str}\\
+        \umlcode{+ path: tuple[str, ...]}\\
+        \umlcode{+ warnings: tuple[StatisticWarning, ...]}
+    }{}
+    \umlclass{builder}{([yshift=-7mm]invocation.south west)}{73mm}{\umlcode{_RequestReportBuilder}}{
+        \umlcode{+ identity: _Identity}\\
+        \umlcode{+ warnings: dict[StatisticWarning, None]}\\
+        \umlcode{+ validation_source: _Source | None}\\
+        \umlcode{+ validation: Literal['valid', 'invalid'] | None}\\
+        \umlcode{+ result_source: _Source | None}\\
+        \umlcode{+ validation_stored: bool}\\
+        \umlcode{+ result_stored: bool}
+    }{
+        \umlcode{+ report(): RequestCacheReport}\\
+        \umlcode{+ add_warnings(warnings: tuple[StatisticWarning, ...]): None}
+    }
+
+    \draw[uml association] ([yshift=-12mm]session.north east) -- ([yshift=-12mm]sample.north west);
+    \draw[uml dependency] ([yshift=-54mm]session.north east) -- ([yshift=-10mm]statistic.north west);
+    \draw[uml association] ([yshift=-61mm]session.north east) -- ++(5mm,0) |- (cache.west);
+    \draw[uml association] (session.south) -- (invocation.north);
+    \draw[uml association] (invocation.south) -- (builder.north);
+    \draw[uml association] (cache.south) -- (valid.north);
+    \draw[uml dependency] (cache.west) -- ++(-3mm,0) |- (invalid.west);
+\end{tikzpicture}

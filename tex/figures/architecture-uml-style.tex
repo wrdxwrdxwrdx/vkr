@@ -1,0 +1,28 @@
+\usetikzlibrary{arrows.meta}
+
+\tikzset{
+    uml class/.style={
+        draw, anchor=north west, align=left,
+        inner xsep=1.6mm, inner ysep=1mm,
+        font=\fontsize{9}{11}\selectfont,
+    },
+    uml association/.style={-Latex},
+    uml dependency/.style={dashed, -Latex},
+    uml inheritance/.style={-{Triangle[open, length=2.2mm, width=2mm]}},
+    uml realization/.style={uml inheritance, dashed},
+}
+
+\newcommand{\umlcode}[1]{\texttt{\detokenize{#1}}}
+
+% Class node with field and operation compartments. Empty compartments are omitted.
+\newcommand{\umlclass}[6]{%
+    \node[uml class, text width=#3] (#1) at #2 {%
+        {\centering\sffamily\bfseries #4\par}%
+        \if\relax\detokenize{#5}\relax\else
+            \vspace{2pt}\hrule\vspace{2pt}#5\par
+        \fi
+        \if\relax\detokenize{#6}\relax\else
+            \vspace{2pt}\hrule\vspace{2pt}#6\par
+        \fi
+    };%
+}

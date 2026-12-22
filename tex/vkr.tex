@@ -10,11 +10,12 @@
 \begin{document}
 \input{title.tex}
 \maketitle
+\setcounter{tocdepth}{2}
+\tableofcontents
 
-% На этапе постановки задачи в сборку включён только план работы.
-% Остальные разделы будут подключаться по мере подготовки текста диплома.
 \input{010_task}
 \input{020_related}
+\input{025_architecture}
 
 \setmonofont{CMU Typewriter Text}
 \bibliographystyle{ugost2008ls}
